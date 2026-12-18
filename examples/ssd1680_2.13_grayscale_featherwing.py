@@ -24,6 +24,7 @@ FeatherWing wiring / gotchas:
   reliable here; the FPC_A005_LUT is selected explicitly.
 """
 
+import sys
 import time
 
 import board
@@ -38,7 +39,11 @@ import adafruit_ssd1680
 # Don't paint CircuitPython's status bar ("Done | x.y.z") onto the e-ink.
 supervisor.status_bar.display = False
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 spi = board.SPI()
 display_bus = FourWire(

@@ -11,16 +11,22 @@ newer FPC-7519rev.b panel by reading the SSD1680 User ID register before the SPI
 bus is initialized.
 """
 
+import sys
 import time
 
 import board
 import busio
 import displayio
+import supervisor
 from fourwire import FourWire
 
 import adafruit_ssd1680
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 panel_id = adafruit_ssd1680.detect_ssd1680_panel(
     board.EPD_MOSI, board.EPD_SCK, board.EPD_CS, board.EPD_DC, board.EPD_RESET

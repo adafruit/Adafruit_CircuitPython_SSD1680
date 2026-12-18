@@ -8,16 +8,22 @@ Ribbon Identifier: FPC-7528B, colstart=8.
 Tested on Adafruit Feather RP2040 ThinkInk.
 """
 
+import sys
 import time
 
 import board
 import busio
 import displayio
+import supervisor
 from fourwire import FourWire
 
 import adafruit_ssd1680
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 spi = busio.SPI(board.EPD_SCK, board.EPD_MOSI)
 display_bus = FourWire(
