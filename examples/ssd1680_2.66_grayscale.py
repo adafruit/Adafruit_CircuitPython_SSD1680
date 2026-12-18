@@ -14,16 +14,22 @@ Hardware: connect the 24-pin FPC ribbon directly to the ThinkInk board's ZIF con
 No external wiring required.
 """
 
+import sys
 import time
 
 import board
 import busio
 import displayio
+import supervisor
 from fourwire import FourWire
 
 import adafruit_ssd1680
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 spi = busio.SPI(board.EPD_SCK, board.EPD_MOSI)
 display_bus = FourWire(

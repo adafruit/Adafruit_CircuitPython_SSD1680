@@ -19,6 +19,7 @@ FeatherWing wiring notes:
   run after a Feather hardware reset so the panel starts awake.
 """
 
+import sys
 import time
 
 import board
@@ -33,7 +34,11 @@ import adafruit_ssd1680
 # Don't paint CircuitPython's status bar ("Done | x.y.z") onto the e-ink.
 supervisor.status_bar.display = False
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 panel_id = adafruit_ssd1680.detect_ssd1680_panel(
     board.MOSI, board.SCK, board.D9, board.D10, board.D11

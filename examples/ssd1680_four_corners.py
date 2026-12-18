@@ -9,17 +9,23 @@
 # right is 3 or 7. (It does % 8 for the label and % 4 for position.)
 # pylint: disable=no-member
 
+import sys
 import time
 
 import board
 import busio
 import displayio
+import supervisor
 import terminalio
 from fourwire import FourWire
 
 import adafruit_ssd1680
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 # This pinout works on a Feather RP2040 EPD and may need to be altered for other
 # boards. The newer SSD1680 version with FPC on the ribbon cable 2.13" dual color

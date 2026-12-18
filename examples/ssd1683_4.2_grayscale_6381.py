@@ -8,18 +8,24 @@ A grayscale take on the factory demo: product text plus a 4-level gray ramp
 (white / light / dark / black) that shows all four shades at once.
 """
 
+import sys
 import time
 
 import board
 import busio
 import displayio
+import supervisor
 import terminalio
 from adafruit_display_text import label
 from fourwire import FourWire
 
 import adafruit_ssd1680
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 spi = busio.SPI(board.EPD_SCK, board.EPD_MOSI)
 display_bus = FourWire(
